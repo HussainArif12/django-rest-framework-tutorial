@@ -1,8 +1,10 @@
-from django.urls import path
+from django.urls import path, include
 from . import views
 from . import class_views
 from . import mixin_views
 from . import generics
+from . import view_sets
+from rest_framework.routers import DefaultRouter
 
 urlpatterns = [
     path("", views.index),
@@ -29,5 +31,25 @@ urlpatterns = [
     path(
         "generics/items/<int:id>", generics.ItemDetailGenericView.as_view()
     ),  # Generic view for /generics/items/<pk>
+    path(
+        "viewsets/items", view_sets.item_list, name="item-list"
+    ),  # ViewSet for /viewsets/items
+    path("viewsets/items/<int:id>", view_sets.item_detail, name="item-detail"),
+    path(
+        "viewsets/items/say_hi", view_sets.item_custom_action, name="item-say-hi"
+    ),  # Custom action for /viewsets/items/say_hi
+    path(
+        "viewsets/items/<int:id>/say_hi_id",
+        view_sets.item_custom_action_id,
+        name="item-say-hi-id",
+    ),
     # items/1 items/2 items/3 etc.
+]
+
+
+router = DefaultRouter()
+router.register(r"viewsets", view_sets.ItemViewSet, basename="item")
+
+urlpatterns = [
+    path("", include(router.urls)),
 ]
